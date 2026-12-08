@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">AI Business Automation high-level architecture</title>
+  <desc id="desc">Request Desk sends business requests to a FastAPI backend. FastAPI runs a LangGraph workflow for extraction, validation, human approval, and action execution. Gemini is optional. LangGraph state is stored in an in-memory development checkpointer.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f8fc"/><stop offset="1" stop-color="#eaf0f8"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#18314f" flood-opacity=".10"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#59718f"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3568c0"/></marker>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#18283d}
+      .title{font-size:34px;font-weight:700;letter-spacing:-.5px}.subtitle{font-size:16px;fill:#5d6d82}
+      .section{font-size:16px;font-weight:700;letter-spacing:.5px;fill:#48617e}.cardTitle{font-size:20px;font-weight:700}
+      .body{font-size:15px;fill:#40536b}.small{font-size:13px;fill:#60738b}.tiny{font-size:12px;fill:#60738b}
+      .pill{font-size:12px;font-weight:700}.flow{fill:none;stroke:#59718f;stroke-width:3;marker-end:url(#arrow)}
+      .flowBlue{fill:none;stroke:#3568c0;stroke-width:3;marker-end:url(#arrowBlue)}.dashed{stroke-dasharray:8 7}.node{filter:url(#shadow)}
+    </style>
+  </defs>
+  <rect width="1600" height="980" rx="24" fill="url(#bg)"/>
+  <text x="64" y="72" class="title">AI Business Automation</text>
+  <text x="64" y="104" class="subtitle">High-level architecture · request intake, policy checks, human approval, and business actions</text>
+
+  <!-- Browser client -->
+  <g class="node">
+    <rect x="56" y="250" width="254" height="310" rx="18" fill="#fff" stroke="#d5deea"/>
+    <rect x="56" y="250" width="254" height="54" rx="18" fill="#eaf1ff"/><path d="M56 286v-18a18 18 0 0 1 18-18h218a18 18 0 0 1 18 18v18" fill="#eaf1ff"/>
+    <circle cx="80" cy="277" r="5" fill="#5c83ca"/><circle cx="98" cy="277" r="5" fill="#8ba8d8"/><circle cx="116" cy="277" r="5" fill="#b5c7e5"/>
+    <text x="80" y="341" class="cardTitle">Request Desk</text><text x="80" y="368" class="small">React UI · Vite</text>
+    <line x1="80" y1="389" x2="286" y2="389" stroke="#e2e8f0"/>
+    <rect x="80" y="409" width="206" height="38" rx="7" fill="#f5f7fb" stroke="#dce4ef"/><text x="94" y="433" class="small">Describe a business request…</text>
+    <rect x="80" y="462" width="98" height="31" rx="6" fill="#3568c0"/><text x="98" y="482" font-size="12" font-weight="700" fill="#fff">Submit request</text>
+    <rect x="185" y="462" width="101" height="31" rx="6" fill="#fff" stroke="#ccd7e6"/><text x="200" y="482" class="tiny">Refresh status</text>
+    <text x="80" y="523" class="small">Review results · approve or reject</text>
+  </g>
+
+  <!-- API -->
+  <g class="node">
+    <rect x="366" y="250" width="298" height="310" rx="18" fill="#fff" stroke="#d5deea"/>
+    <rect x="366" y="250" width="298" height="56" rx="18" fill="#e8f5f1"/><path d="M366 288v-20a18 18 0 0 1 18-18h262a18 18 0 0 1 18 18v20" fill="#e8f5f1"/>
+    <text x="392" y="286" class="section" fill="#28745f">API LAYER</text><text x="392" y="343" class="cardTitle">FastAPI</text><text x="392" y="369" class="small">src/ai_business_automation/main.py</text>
+    <line x1="392" y1="390" x2="638" y2="390" stroke="#e2e8f0"/>
+    <text x="392" y="420" class="body">POST  /api/v1/requests</text><text x="392" y="448" class="body">GET   /api/v1/requests</text>
+    <text x="392" y="476" class="body">POST  /api/v1/requests/{id}/decision</text>
+    <rect x="392" y="500" width="246" height="34" rx="7" fill="#f1f5fb"/><text x="405" y="522" class="tiny">Serves the UI · returns request state</text>
+  </g>
+
+  <!-- Main application boundary -->
+  <rect x="700" y="160" width="570" height="630" rx="24" fill="#ffffff" fill-opacity=".55" stroke="#b9c9dc" stroke-width="2" stroke-dasharray="9 7"/>
+  <rect x="728" y="142" width="286" height="36" rx="18" fill="#dce8f7"/><text x="748" y="166" class="section">LANGGRAPH WORKFLOW</text>
+  <text x="730" y="207" class="small">request_graph.py · routes each business request through these steps</text>
+  <g class="node">
+    <rect x="744" y="238" width="214" height="96" rx="14" fill="#edf3ff" stroke="#c8d8f4"/>
+    <circle cx="770" cy="264" r="13" fill="#3568c0"/><text x="766" y="269" font-size="12" font-weight="700" fill="#fff">1</text>
+    <text x="793" y="270" class="cardTitle" font-size="17">Extract</text><text x="765" y="299" class="small">Free text → typed fields</text><text x="765" y="319" class="tiny">BusinessRequest schema</text>
+  </g>
+  <g class="node">
+    <rect x="1010" y="238" width="214" height="96" rx="14" fill="#eef8f4" stroke="#c8e4d8"/>
+    <circle cx="1036" cy="264" r="13" fill="#2d8a68"/><text x="1032" y="269" font-size="12" font-weight="700" fill="#fff">2</text>
+    <text x="1059" y="270" class="cardTitle" font-size="17">Validate</text><text x="1031" y="299" class="small">Required fields + policy</text><text x="1031" y="319" class="tiny">Deterministic Python rules</text>
+  </g>
+  <path d="M958 286H1000" class="flow"/>
+  <g class="node">
+    <rect x="1010" y="388" width="214" height="94" rx="14" fill="#fff7e8" stroke="#efd69f"/>
+    <circle cx="1036" cy="414" r="13" fill="#c8891b"/><text x="1032" y="419" font-size="12" font-weight="700" fill="#fff">3</text>
+    <text x="1059" y="420" class="cardTitle" font-size="17">Approval gate</text><text x="1031" y="449" class="small">High priority or over limit?</text><text x="1031" y="468" class="tiny">Threshold from configuration</text>
+  </g>
+  <path d="M1117 334V378" class="flow"/>
+  <g class="node">
+    <rect x="744" y="532" width="214" height="104" rx="14" fill="#fff7e8" stroke="#efd69f"/>
+    <circle cx="770" cy="558" r="13" fill="#c8891b"/><text x="766" y="563" font-size="12" font-weight="700" fill="#fff">4</text>
+    <text x="793" y="564" class="cardTitle" font-size="17">Human approval</text><text x="765" y="594" class="small">Graph pauses at interrupt()</text><text x="765" y="615" class="tiny">Approved resumes · rejected ends</text>
+  </g>
+  <g class="node">
+    <rect x="1010" y="532" width="214" height="104" rx="14" fill="#f2edff" stroke="#d7cafa"/>
+    <circle cx="1036" cy="558" r="13" fill="#7858bd"/><text x="1032" y="563" font-size="12" font-weight="700" fill="#fff">5</text>
+    <text x="1059" y="564" class="cardTitle" font-size="17">Execute action</text><text x="1031" y="594" class="small">Run matching tool handler</text><text x="1031" y="615" class="tiny">Return result + status summary</text>
+  </g>
+  <path d="M1010 435H979V584H968" class="flow"/><text x="981" y="421" class="tiny">approval needed</text>
+  <path d="M1117 482V515" class="flow"/><text x="1127" y="505" class="tiny">auto</text>
+  <path d="M958 584H1000" class="flowBlue"/><text x="966" y="570" class="tiny">approved</text>
+  <rect x="744" y="676" width="480" height="78" rx="13" fill="#f4f7fb" stroke="#d8e1ec"/>
+  <text x="765" y="706" class="cardTitle" font-size="16">Request state &amp; checkpoint</text>
+  <text x="765" y="731" class="small">MemorySaver stores graph state by request thread ID (development)</text>
+  <path d="M1117 636V662" class="flow"/>
+
+  <!-- Optional model service -->
+  <g class="node">
+    <rect x="1340" y="250" width="216" height="205" rx="18" fill="#fff" stroke="#d5deea"/>
+    <rect x="1340" y="250" width="216" height="52" rx="18" fill="#f1ebff"/><path d="M1340 286v-18a18 18 0 0 1 18-18h180a18 18 0 0 1 18 18v18" fill="#f1ebff"/>
+    <text x="1364" y="283" class="section" fill="#6849a5">OPTIONAL LLM</text><text x="1364" y="339" class="cardTitle" font-size="18">Gemini</text>
+    <text x="1364" y="365" class="small">Structured extraction</text><text x="1364" y="388" class="small">Completion summary</text>
+    <rect x="1364" y="407" width="168" height="29" rx="14" fill="#f4f0fc"/><text x="1376" y="426" class="pill" fill="#6849a5">No key → mock mode</text>
+  </g>
+  <path d="M1340 345H1288V286H1234" class="flowBlue"/><text x="1278" y="271" class="tiny" text-anchor="end">extract / summary</text>
+
+  <!-- Tool handlers -->
+  <g class="node">
+    <rect x="1340" y="514" width="216" height="222" rx="18" fill="#fff" stroke="#d5deea"/>
+    <rect x="1340" y="514" width="216" height="52" rx="18" fill="#f2edff"/><path d="M1340 550v-18a18 18 0 0 1 18-18h180a18 18 0 0 1 18 18v18" fill="#f2edff"/>
+    <text x="1364" y="547" class="section" fill="#6849a5">ACTION REGISTRY</text><text x="1364" y="603" class="cardTitle" font-size="18">Business tools</text>
+    <text x="1364" y="633" class="small">Invoice · purchase order</text><text x="1364" y="657" class="small">Refund · leave · support ticket</text>
+    <rect x="1364" y="683" width="168" height="33" rx="7" fill="#f7f4fc"/><text x="1376" y="705" class="tiny">Current handlers are demo stubs</text>
+  </g>
+  <path d="M1224 584H1328" class="flowBlue"/>
+
+  <!-- API links and approval return -->
+  <path d="M310 404H354" class="flowBlue"/><text x="332" y="390" class="tiny" text-anchor="middle">REST / JSON</text>
+  <path d="M664 404H690V286H732" class="flowBlue"/><text x="690" y="391" class="tiny" transform="rotate(-90 690 391)" text-anchor="middle">invoke workflow</text>
+  <path d="M744 584H682V534H664" class="flow dashed"/><text x="694" y="552" class="tiny" text-anchor="middle">resume decision</text>
+  <path d="M366 518H334V610H183V572" class="flow dashed"/><text x="248" y="628" class="tiny" text-anchor="middle">request status + approval prompt</text>
+
+  <!-- Legend and operational note -->
+  <rect x="56" y="850" width="1490" height="72" rx="14" fill="#e2eaf4"/>
+  <circle cx="88" cy="886" r="6" fill="#3568c0"/><text x="104" y="891" class="small">Request / data flow</text>
+  <line x1="274" y1="886" x2="316" y2="886" stroke="#59718f" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow)"/><text x="330" y="891" class="small">Approval response</text>
+  <text x="595" y="891" class="small">Development storage: request IDs and workflow checkpoints are in memory; production persistence is a planned extension.</text>
+  <text x="595" y="911" class="tiny">Invalid requests return validation errors; rejected approvals end without running an action.</text>
+</svg>
